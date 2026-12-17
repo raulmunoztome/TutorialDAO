@@ -31,7 +31,7 @@ public class Conector {
 
 	}
 
-	public static Connection obtenirConnexio() {
+	public static Connection obtenirConnexio(){
 		try {
 			if (!isConnected()) {
 				connectar();
