@@ -13,7 +13,6 @@ import Modelos.Revision;
 public class RevisionDAO implements RevisionDAOImp{
 	
 	private String sql;
-	ResultSet respuesta;
 	static Connection con = Conector.obtenirConnexio();
 	
 	public RevisionDAO() {

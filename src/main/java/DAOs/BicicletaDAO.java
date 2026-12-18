@@ -16,7 +16,6 @@ import Conector.Conector;
 public class BicicletaDAO implements BicicletaDAOImp{
 	
 	private String sql;
-	ResultSet respuesta;
 	Connection con = Conector.obtenirConnexio();
 	
 	public BicicletaDAO() {
@@ -27,44 +26,45 @@ public class BicicletaDAO implements BicicletaDAOImp{
 	public Boolean insert(Bicicleta bicicleta) throws SQLException {
 
 		sql = "INSERT INTO bicicletes VALUES (NULL,?,?,?,?,?,?,?)";
-		PreparedStatement ps = con.prepareStatement(sql);
+		try (PreparedStatement ps = con.prepareStatement(sql)) {
 		
 		ps.setString(1, bicicleta.getBastidor());
 		ps.setInt(2, bicicleta.getFechaFabricacion());
 		ps.setString(3, bicicleta.getEstado());
-		ps.setDate(4,(Date) bicicleta.getFechaAlta());
+		ps.setDate(4, new Date(bicicleta.getFechaAlta().getTime()));
 		ps.setString(5, bicicleta.getObservaciones());
 		ps.setString(6, bicicleta.getEstacion().getIdCodi());
 		ps.setInt(7, bicicleta.getKms());
 		
 		int numberRowsInsert = ps.executeUpdate();
+		return (numberRowsInsert == 1);
 		
-		return (numberRowsInsert == 0);
+		}
 	}
 
 	@Override
 	public Bicicleta encuentraId(int id) throws SQLException {
 
 		sql = "SELECT * FROM bicicletes b WHERE b.id_bicicleta = ?";
-		PreparedStatement ps = con.prepareStatement(sql);
-		ps.setInt(1, id);
-		
-		respuesta = ps.executeQuery();
-		
-		if(respuesta.next()) return toBicicleta(respuesta);
-		return null;
+		try (PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setInt(1, id);
+			ResultSet rs = ps.executeQuery();
+
+			if (rs.next()) return toBicicleta(rs);
+			return null;
+		}
 	}
 
 	@Override
 	public List<Bicicleta> encuentraTodas() throws SQLException {
 
 		sql = "SELECT * FROM bicicletes";
-		PreparedStatement ps = con.prepareStatement(sql);
 		
-		respuesta = ps.executeQuery();
-		
-		if(respuesta.next()) return mapeadoBici(respuesta);
-		return null;
+		try (PreparedStatement ps = con.prepareStatement(sql);
+				ResultSet rs = ps.executeQuery()) {
+			return mapeadoBici(rs);
+		}
+
 	}
 
 	@Override
@@ -76,13 +76,13 @@ public class BicicletaDAO implements BicicletaDAOImp{
 	@Override
 	public Boolean delete(Bicicleta bicicleta) throws SQLException {
 		sql = "DELETE FROM bicicletes b WHERE b.id_bicicleta = ?";
-		PreparedStatement ps = con.prepareStatement(sql);
-		ps.setInt(1, bicicleta.getIdCodi());
-		
-		int numDeletes = ps.executeUpdate();
-		
-		return (numDeletes == 1);
-		
+		try(PreparedStatement ps = con.prepareStatement(sql)){
+			
+			ps.setInt(1, bicicleta.getIdCodi());
+			int numDeletes = ps.executeUpdate();
+			return (numDeletes == 1);
+			
+		}
 		
 	}
 	private List<Bicicleta> mapeadoBici(ResultSet listado) throws SQLException {
@@ -106,9 +106,9 @@ public class BicicletaDAO implements BicicletaDAOImp{
 		String bastidor = lista.getString("numero_bastidor");
 		String obsr = lista.getString("observacions");
 		//PENDIENTE DE HACER LA LLAMADA PARA RECUPERAR LA ESTACION EN SU TABLA
-		Estacion estacion;
+		Estacion estacion = null;
 		
-		return new Bicicleta(anyFabrica,estacion,fechaAlta,estado,bastidor,obsr,kms);
+		return new Bicicleta(codi,anyFabrica,estacion,fechaAlta,estado,bastidor,obsr,kms);
 		
 	}
 

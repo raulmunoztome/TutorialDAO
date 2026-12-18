@@ -12,8 +12,9 @@ public class Bicicleta {
 	private String observaciones;
 	private int kms;
 	
-	public Bicicleta(int fechaFabricacion, Estacion estacion, Date fechaAlta, String estado, String bastidor,
+	public Bicicleta(int idCodi, int fechaFabricacion, Estacion estacion, Date fechaAlta, String estado, String bastidor,
 			String observaciones, int kms) {
+		this.idCodi = idCodi;
 		this.fechaFabricacion = fechaFabricacion;
 		this.estacion = estacion;
 		this.fechaAlta = fechaAlta;

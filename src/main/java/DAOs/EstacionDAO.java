@@ -14,7 +14,6 @@ import Modelos.Estacion;
 public class EstacionDAO implements EstacionDAOImp{
 	
 	private String sql;
-	ResultSet respuesta;
 	final Connection con = Conector.obtenirConnexio();
 	
 	public EstacionDAO() {
@@ -25,27 +24,30 @@ public class EstacionDAO implements EstacionDAOImp{
 	public Boolean insert(Estacion estacion) throws SQLException {
 		
 		sql = "INSERT into estacions VALUES(?,?)";
-		PreparedStatement ps = con.prepareStatement(sql);
+		try(PreparedStatement ps = con.prepareStatement(sql)){
 		
-		ps.setString(1, estacion.getIdCodi());
-		ps.setString(2, estacion.getNombres());
-		
-		int rowsInsert = ps.executeUpdate();
-		
-		return (rowsInsert == 1); 
+			ps.setString(1, estacion.getIdCodi());
+			ps.setString(2, estacion.getNombres());
+			
+			int rowsInsert = ps.executeUpdate();
+			return (rowsInsert == 1);
+			
+		}
 	}
 
 	@Override
 	public Estacion encuentraId(String id) throws SQLException {
 		
 		sql = "SELECT * FROM estacions e WHERE e.codi_estacio = ?";
-		PreparedStatement ps = con.prepareStatement(sql);
-		ps.setString(1, id);
-		
-		respuesta = ps.executeQuery();
-		if(respuesta.next()) return toEstacion(respuesta);
-		return null;
-		
+		try(PreparedStatement ps = con.prepareStatement(sql)){
+			
+			ps.setString(1, id);
+			ResultSet rs = ps.executeQuery();
+			
+			if(rs.next()) return toEstacion(rs);
+			return null;
+			
+		}
 	}
 
 	@Override
@@ -54,13 +56,14 @@ public class EstacionDAO implements EstacionDAOImp{
 		sql = "SELECT * FROM estacions";
 		List<Estacion> estaciones = new ArrayList<>();
 		
-		PreparedStatement ps = con.prepareStatement(sql);
-		respuesta = ps.executeQuery();
-		
-		while(respuesta.next()) {
-			estaciones.add(toEstacion(respuesta));
+		try(PreparedStatement ps = con.prepareStatement(sql)){
+			ResultSet rs = ps.executeQuery();
+			
+			while(rs.next()) {
+				estaciones.add(toEstacion(rs));
+			}
+			return estaciones;
 		}
-		return estaciones;
 	}
 
 	@Override
@@ -73,12 +76,13 @@ public class EstacionDAO implements EstacionDAOImp{
 	public Boolean delete(Estacion estacion) throws SQLException {
 		
 		sql = "DELETE FROM estacions e WHERE e.codi_estacio = ?";
-		PreparedStatement ps = con.prepareStatement(sql);
-		ps.setString(1, estacion.getIdCodi());
-		
-		int rowsDeleted = ps.executeUpdate();
-		return (rowsDeleted == 1);
-
+		try(PreparedStatement ps = con.prepareStatement(sql)){
+			
+			ps.setString(1, estacion.getIdCodi());
+			int rowsDeleted = ps.executeUpdate();
+			return (rowsDeleted == 1);
+			
+		}
 	}
 	
 	private Estacion toEstacion(ResultSet elemento) throws SQLException {
